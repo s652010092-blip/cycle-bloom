@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Droplets, Edit3, Heart, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Droplets, Edit3, Flower2, Heart, Sparkles } from 'lucide-react';
 import { CycleSummary, DailyLog } from '../types';
 import { formatShortCn, getMonthGrid, getWeekdayCn } from '../engine/dateUtils';
 import {
@@ -108,22 +108,22 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             const dayNum = Number(date.split('-')[2]);
 
             let bgStyle = '';
-            let textStyle = inMonth ? 'text-[#2D2527]' : 'text-[#C9BCBF]';
+            let textStyle = inMonth ? 'text-[#3F9E6E] font-medium' : 'text-[#C9BCBF]';
             let borderStyle = 'border-transparent';
 
             if (phase === 'period') {
-              bgStyle = 'bg-[#E06D7A]';
+              bgStyle = 'bg-[#EC5C80]';
               textStyle = 'text-white font-semibold';
             } else if (phase === 'predicted_period') {
-              bgStyle = 'bg-[#FCE8EB]';
-              textStyle = 'text-[#D95D6F] font-medium';
-              borderStyle = 'border-dashed border-[#E89AA5]';
+              bgStyle = 'bg-[#FDE2E9]';
+              textStyle = 'text-[#D84E72] font-medium';
             } else if (phase === 'ovulation') {
-              bgStyle = 'bg-[#7664EC]';
-              textStyle = 'text-white font-semibold';
+              bgStyle = 'bg-[#E9DFFE]';
+              textStyle = 'text-[#6D4CE6] font-bold';
+              borderStyle = 'border-[#C9B3FA]';
             } else if (phase === 'fertile') {
-              bgStyle = 'bg-[#E5F4EE]';
-              textStyle = 'text-[#398468] font-medium';
+              bgStyle = 'bg-[#F5F0FE]';
+              textStyle = 'text-[#8466E6] font-medium';
             }
 
             return (
@@ -135,34 +135,29 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   isSelected ? 'ring-2 ring-[#2D2527] ring-offset-1' : ''
                 } ${!inMonth ? 'opacity-45' : ''}`}
               >
-                <span className={`text-xs leading-none ${textStyle}`}>{dayNum}</span>
+                {phase === 'ovulation' && (
+                  <Flower2 className="w-7 h-7 text-[#C8B2FB]/65 absolute pointer-events-none" />
+                )}
+                <span className={`relative z-10 text-xs leading-none ${textStyle}`}>{dayNum}</span>
 
                 {/* 底部微缩状态点 */}
-                <div className="flex items-center gap-0.5 mt-1 h-2">
+                <div className="relative z-10 flex items-center gap-0.5 mt-1 h-2">
                   {log?.intercourse && log.intercourse !== 'none' && (
                     <Heart
                       className={`w-2 h-2 fill-current ${
-                        phase === 'period' || phase === 'ovulation'
-                          ? 'text-white'
-                          : 'text-[#E06D7A]'
+                        phase === 'period' ? 'text-white' : 'text-[#EC5C80]'
                       }`}
                     />
                   )}
                   {(log?.lhTest === 'positive' ||
                     log?.lhTest === 'peak' ||
                     log?.lhTest === 'fading') && (
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        phase === 'ovulation' ? 'bg-white' : 'bg-[#7664EC]'
-                      }`}
-                    />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6D4CE6]" />
                   )}
                   {typeof log?.bbt === 'number' && (
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
-                        phase === 'period' || phase === 'ovulation'
-                          ? 'bg-white/80'
-                          : 'bg-[#E69A4A]'
+                        phase === 'period' ? 'bg-white/80' : 'bg-[#E69A4A]'
                       }`}
                     />
                   )}
@@ -171,9 +166,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 {isToday && (
                   <span
                     className={`absolute top-0.5 right-1 text-[8px] font-bold ${
-                      phase === 'period' || phase === 'ovulation'
-                        ? 'text-white/90'
-                        : 'text-[#D95D6F]'
+                      phase === 'period' ? 'text-white/90' : 'text-[#EC5C80]'
                     }`}
                   >
                     今
@@ -184,22 +177,22 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           })}
         </div>
 
-        {/* 图例 */}
+        {/* 图例（对齐美柚色彩直觉） */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-[#F4EAE6] text-[11px] text-[#7D6D70]">
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#E06D7A]" /> 经期
+            <span className="w-2.5 h-2.5 rounded-full bg-[#EC5C80]" /> 经期
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FCE8EB] border border-dashed border-[#E06D7A]" /> 预测经期
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FDE2E9]" /> 预计经期
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#5BB090]" /> 易孕期
+            <span className="w-2.5 h-2.5 rounded-full bg-[#EFE7FD] border border-[#D4C2FA]" /> 排卵期
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#7664EC]" /> 排卵日
+            <Flower2 className="w-3 h-3 text-[#7A5AF8]" /> 排卵日
           </span>
           <span className="inline-flex items-center gap-1">
-            <Heart className="w-2.5 h-2.5 text-[#E06D7A] fill-current" /> 同房
+            <Heart className="w-2.5 h-2.5 text-[#EC5C80] fill-current" /> 同房
           </span>
         </div>
       </div>

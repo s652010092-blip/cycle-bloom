@@ -100,18 +100,18 @@ export const CycleRing: React.FC<CycleRingProps> = ({ summary, mode }) => {
                 cy={center}
                 r={radius}
                 fill="none"
-                stroke="#E87A88"
+                stroke="#EC5C80"
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 {...arcProps(1, periodDays)}
               />
-              {/* 易孕期段 */}
+              {/* 排卵期段（美柚浅紫） */}
               <circle
                 cx={center}
                 cy={center}
                 r={radius}
                 fill="none"
-                stroke="#5BB090"
+                stroke="#B298F7"
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
                 {...arcProps(fertileStartDay, fertileEndDay)}
@@ -188,8 +188,8 @@ export const CycleRing: React.FC<CycleRingProps> = ({ summary, mode }) => {
       {summary.hasData && (
         <div className="grid grid-cols-3 gap-2 w-full mt-2">
           <div className="bg-white/85 rounded-2xl px-2.5 py-2 text-center border border-[#F3E7E4]">
-            <div className="text-[11px] text-[#8E7D80]">易孕窗口</div>
-            <div className="text-xs font-semibold text-[#46997B] mt-0.5 whitespace-nowrap">
+            <div className="text-[11px] text-[#8E7D80]">排卵期</div>
+            <div className="text-xs font-semibold text-[#8B6CE8] mt-0.5 whitespace-nowrap">
               {summary.fertileStart && summary.fertileEnd
                 ? `${summary.fertileStart.slice(5).replace('-', '/')}-${summary.fertileEnd.slice(8)}`
                 : '--'}
