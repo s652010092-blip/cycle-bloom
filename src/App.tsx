@@ -148,6 +148,9 @@ export function App() {
       ...prev,
       settings: { ...prev.settings, mode },
     }));
+    if (mode === 'track' && activeTab === 'fertility') {
+      setActiveTab('today');
+    }
   };
 
   const handleUpdateSettings = (patch: Partial<UserSettings>) => {
@@ -181,12 +184,19 @@ export function App() {
     setState(createEmptyState());
   };
 
-  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> = [
-    { key: 'today', label: '今日', icon: <Flower2 className="w-5 h-5" /> },
-    { key: 'calendar', label: '日历', icon: <CalendarDays className="w-5 h-5" /> },
-    { key: 'fertility', label: '备孕', icon: <LineChart className="w-5 h-5" /> },
-    { key: 'settings', label: '我的', icon: <Settings2 className="w-5 h-5" /> },
-  ];
+  const navItems: Array<{ key: TabKey; label: string; icon: React.ReactNode }> =
+    state.settings.mode === 'ttc'
+      ? [
+          { key: 'today', label: '今日', icon: <Flower2 className="w-5 h-5" /> },
+          { key: 'calendar', label: '日历', icon: <CalendarDays className="w-5 h-5" /> },
+          { key: 'fertility', label: '备孕', icon: <LineChart className="w-5 h-5" /> },
+          { key: 'settings', label: '我的', icon: <Settings2 className="w-5 h-5" /> },
+        ]
+      : [
+          { key: 'today', label: '今日', icon: <Flower2 className="w-5 h-5" /> },
+          { key: 'calendar', label: '日历', icon: <CalendarDays className="w-5 h-5" /> },
+          { key: 'settings', label: '我的', icon: <Settings2 className="w-5 h-5" /> },
+        ];
 
   return (
     <div className="min-h-screen bg-[#F7EFEA] flex justify-center">
@@ -255,7 +265,7 @@ export function App() {
 
         {/* 底部固定导航栏 */}
         <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white/92 backdrop-blur-md border-t border-[#F1E4E0] px-2 pt-2 safe-bottom z-40">
-          <div className="grid grid-cols-4">
+          <div className={`grid ${navItems.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
             {navItems.map((item) => {
               const active = activeTab === item.key;
               return (
