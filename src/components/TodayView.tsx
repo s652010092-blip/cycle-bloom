@@ -1,22 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Droplets,
   Heart,
   Pill,
+  RefreshCw,
   Sparkles,
   TestTube2,
   Thermometer,
   ChevronRight,
   Check,
+  MessageCircleHeart,
 } from 'lucide-react';
 import { AppMode, CycleSummary, DailyLog, UserSettings } from '../types';
 import { CycleRing } from './CycleRing';
 import { INTERCOURSE_LABELS, LH_META, PHASE_META } from '../constants/labels';
 import { formatShortCn, getWeekdayCn } from '../engine/dateUtils';
+import {
+  buildCurrentAnalysis,
+  getDailyQuoteIndex,
+  getPhaseQuotes,
+} from '../engine/insightEngine';
 
 interface TodayViewProps {
   todayStr: string;
   todayLog: DailyLog;
+  logs: Record<string, DailyLog>;
   summary: CycleSummary;
   settings: UserSettings;
   onModeChange: (mode: AppMode) => void;
@@ -29,6 +37,7 @@ interface TodayViewProps {
 export const TodayView: React.FC<TodayViewProps> = ({
   todayStr,
   todayLog,
+  logs,
   summary,
   settings,
   onModeChange,
@@ -39,6 +48,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
 }) => {
   const phaseMeta = PHASE_META[summary.todayPhase];
   const supplements = todayLog.supplements || [];
+
+  const quotes = getPhaseQuotes(summary.todayPhase);
+  const [quoteOffset, setQuoteOffset] = useState(0);
+  const currentQuote =
+    quotes[(getDailyQuoteIndex(todayStr, quotes.length) + quoteOffset) % quotes.length];
+
+  const analysis = buildCurrentAnalysis(summary, logs, settings.mode, todayStr);
 
   const toggleSupplement = (name: string) => {
     const next = supplements.includes(name)
@@ -126,6 +142,59 @@ export const TodayView: React.FC<TodayViewProps> = ({
             ✨ 先导入 2 个周期演示数据，体验完整排卵与体温曲线
           </button>
         )}
+      </div>
+
+      {/* 今日暖心激励语 + 当前周期智能分析 */}
+      <div className="bg-gradient-to-br from-[#FFF9FB] via-white to-[#F7F3FE] rounded-3xl p-4 shadow-sm border border-[#F0E3EC] space-y-3">
+        {/* 每日暖心小句子 */}
+        <div className="bg-white/85 rounded-2xl p-3 border border-[#F3E7EE]">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C85A77]">
+              <MessageCircleHeart className="w-3.5 h-3.5" /> 给今天的你
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuoteOffset((n) => n + 1)}
+              className="inline-flex items-center gap-1 text-[11px] text-[#8E7D80] active:scale-95"
+            >
+              <RefreshCw className="w-3 h-3" /> 换一句
+            </button>
+          </div>
+          <p className="text-[13px] font-medium text-[#3A2E31] leading-relaxed">
+            “{currentQuote}”
+          </p>
+        </div>
+
+        {/* 当前周期动态分析 */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#2D2527]">{analysis.headline}</span>
+            <div className="flex flex-wrap gap-1 justify-end">
+              {analysis.badges.slice(0, 2).map((b) => (
+                <span
+                  key={b}
+                  className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F3EEFE] text-[#7A5AF8]"
+                >
+                  {b}
+                </span>
+              ))}
+            </div>
+          </div>
+          <ul className="space-y-1.5">
+            {analysis.bullets.map((line, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-2 text-xs text-[#5E4F53] leading-relaxed"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D97A92] mt-1.5 shrink-0" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[10px] text-[#A6979A] pt-0.5">
+            注：分析基于你已记录的周期与打卡数据生成，仅供参考，不替代医疗诊断。
+          </p>
+        </div>
       </div>
 
       {/* 今日备孕专项快捷打卡 */}

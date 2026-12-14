@@ -209,6 +209,7 @@ export function App() {
             <TodayView
               todayStr={todayStr}
               todayLog={todayLog}
+              logs={state.logs}
               summary={summary}
               settings={state.settings}
               onModeChange={handleModeChange}
