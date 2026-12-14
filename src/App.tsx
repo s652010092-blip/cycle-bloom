@@ -19,10 +19,10 @@ export function App() {
   const [state, setState] = useState<AppState>(() => {
     const saved = storageAdapter.load();
     if (saved) return saved;
-    // 首次打开默认载入一份真实的备孕演示数据，方便立刻直观看到完整体验；随时可一键清空
-    const demo = buildDemoState(todayStr);
-    storageAdapter.save(demo);
-    return demo;
+    // 默认空白起步，不替用户预填任何数据；需要体验效果时可手动点击载入演示数据
+    const empty = createEmptyState();
+    storageAdapter.save(empty);
+    return empty;
   });
 
   const [activeTab, setActiveTab] = useState<TabKey>('today');
@@ -119,6 +119,18 @@ export function App() {
     <div className="min-h-screen bg-[#F7EFEA] flex justify-center">
       {/* 移动端 App 居中容器 */}
       <div className="w-full max-w-[430px] min-h-screen bg-[#FDF8F5] flex flex-col relative shadow-[0_0_40px_rgba(45,37,39,0.06)]">
+        {state.isDemo && (
+          <div className="bg-[#EFEBFD] text-[#5949C9] px-4 py-2 text-xs flex items-center justify-between border-b border-[#E0D6FA]">
+            <span>当前为演示示例数据（非你的真实记录）</span>
+            <button
+              type="button"
+              onClick={handleResetAll}
+              className="font-semibold underline underline-offset-2 shrink-0 ml-2"
+            >
+              一键清空
+            </button>
+          </div>
+        )}
         <main className="flex-1 px-4 safe-top pb-24 overflow-y-auto no-scrollbar">
           {activeTab === 'today' && (
             <TodayView

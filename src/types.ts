@@ -39,6 +39,7 @@ export interface UserSettings {
 export interface AppState {
   version: 1;
   updatedAt: string;
+  isDemo?: boolean;
   settings: UserSettings;
   logs: Record<string, DailyLog>;
 }

@@ -42,6 +42,7 @@ class LocalStorageAdapter implements StorageAdapter {
       return {
         version: 1,
         updatedAt: parsed.updatedAt || new Date().toISOString(),
+        isDemo: parsed.isDemo,
         settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
         logs: parsed.logs,
       };

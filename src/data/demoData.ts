@@ -84,6 +84,7 @@ export function buildDemoState(todayStr: string = getTodayStr()): AppState {
   return {
     version: 1,
     updatedAt: new Date().toISOString(),
+    isDemo: true,
     settings: { ...DEFAULT_SETTINGS },
     logs,
   };
