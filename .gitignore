@@ -2,3 +2,5 @@ node_modules
 dist
 .DS_Store
 *.local
+*备份*.json
+*迁移数据*.json

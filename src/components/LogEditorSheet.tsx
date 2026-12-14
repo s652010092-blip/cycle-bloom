@@ -3,17 +3,21 @@ import { X, Check } from 'lucide-react';
 import {
   DailyLog,
   FlowLevel,
+  FollicleSide,
   IntercourseType,
   LhTestResult,
   MoodTag,
+  MucusType,
   PainLevel,
   SymptomTag,
 } from '../types';
 import {
   FLOW_LABELS,
+  FOLLICLE_SIDE_LABELS,
   INTERCOURSE_LABELS,
   LH_META,
   MOOD_LABELS,
+  MUCUS_LABELS,
   PAIN_LABELS,
   SYMPTOM_LABELS,
 } from '../constants/labels';
@@ -36,12 +40,20 @@ export const LogEditorSheet: React.FC<LogEditorSheetProps> = ({
 }) => {
   const [draft, setDraft] = useState<DailyLog>({ date: date || '' });
   const [bbtInput, setBbtInput] = useState('');
+  const [follicleSizeInput, setFollicleSizeInput] = useState('');
+  const [endometriumInput, setEndometriumInput] = useState('');
 
   useEffect(() => {
     if (!date) return;
     const base = initialLog ? { ...initialLog } : { date };
     setDraft(base);
     setBbtInput(typeof base.bbt === 'number' ? base.bbt.toFixed(2) : '');
+    setFollicleSizeInput(
+      typeof base.follicle?.sizeMm === 'number' ? String(base.follicle.sizeMm) : ''
+    );
+    setEndometriumInput(
+      typeof base.follicle?.endometriumMm === 'number' ? String(base.follicle.endometriumMm) : ''
+    );
   }, [date, initialLog]);
 
   if (!date) return null;
@@ -57,7 +69,18 @@ export const LogEditorSheet: React.FC<LogEditorSheetProps> = ({
       !Number.isNaN(parsedBbt) && parsedBbt >= 35 && parsedBbt <= 40
         ? Number(parsedBbt.toFixed(2))
         : undefined;
-    onSave({ ...draft, date, bbt });
+
+    const parsedSize = parseFloat(follicleSizeInput);
+    const parsedEndo = parseFloat(endometriumInput);
+    const sizeMm = !Number.isNaN(parsedSize) && parsedSize > 0 && parsedSize <= 40 ? parsedSize : undefined;
+    const endometriumMm =
+      !Number.isNaN(parsedEndo) && parsedEndo > 0 && parsedEndo <= 30 ? parsedEndo : undefined;
+    const follicle =
+      sizeMm || endometriumMm || draft.follicle?.side
+        ? { side: draft.follicle?.side, sizeMm, endometriumMm }
+        : undefined;
+
+    onSave({ ...draft, date, bbt, follicle });
     onClose();
   };
 
@@ -276,7 +299,102 @@ export const LogEditorSheet: React.FC<LogEditorSheetProps> = ({
             </div>
           </section>
 
-          {/* 6. 身体症状（含拉丝白带） */}
+          {/* 5.5 独立白带性状 */}
+          <section className="space-y-2">
+            <span className="text-xs font-bold text-[#2D2527] block">白带性状</span>
+            <div className="grid grid-cols-5 gap-1.5">
+              {(Object.keys(MUCUS_LABELS) as MucusType[]).map((key) => {
+                const active = draft.mucus === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() =>
+                      setDraft((d) => ({
+                        ...d,
+                        mucus: active ? undefined : key,
+                      }))
+                    }
+                    className={`py-2 rounded-xl text-[11px] font-medium border transition-all ${
+                      active
+                        ? 'bg-[#7664EC] text-white border-[#7664EC]'
+                        : 'bg-white text-[#5C4D50] border-[#EDE2DF]'
+                    }`}
+                  >
+                    {MUCUS_LABELS[key]}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 5.6 卵泡监测（B超） */}
+          <section className="space-y-2">
+            <span className="text-xs font-bold text-[#2D2527] block">卵泡监测（B 超）</span>
+            <div className="bg-white p-3 rounded-2xl border border-[#F2E6E2] space-y-2.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-[#8A7A7D] shrink-0">优势侧别</span>
+                <div className="flex gap-1.5 flex-1">
+                  {(['left', 'right', 'both'] as FollicleSide[]).map((side) => {
+                    const active = draft.follicle?.side === side;
+                    return (
+                      <button
+                        key={side}
+                        type="button"
+                        onClick={() =>
+                          setDraft((d) => ({
+                            ...d,
+                            follicle: {
+                              ...d.follicle,
+                              side: active ? undefined : side,
+                            },
+                          }))
+                        }
+                        className={`flex-1 py-1.5 rounded-xl text-xs font-medium border ${
+                          active
+                            ? 'bg-[#46997B] text-white border-[#46997B]'
+                            : 'bg-[#FAF5F3] text-[#5C4D50] border-transparent'
+                        }`}
+                      >
+                        {FOLLICLE_SIDE_LABELS[side]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[11px] text-[#8A7A7D] block mb-1">卵泡大小 (mm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="2"
+                    max="35"
+                    placeholder="如 18.5"
+                    value={follicleSizeInput}
+                    onChange={(e) => setFollicleSizeInput(e.target.value)}
+                    className="w-full bg-[#FAF5F3] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#2D2527] outline-none border border-[#EFE3DF]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] text-[#8A7A7D] block mb-1">内膜厚度 (mm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    max="25"
+                    placeholder="如 9.5"
+                    value={endometriumInput}
+                    onChange={(e) => setEndometriumInput(e.target.value)}
+                    className="w-full bg-[#FAF5F3] rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#2D2527] outline-none border border-[#EFE3DF]"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 6. 身体症状 */}
           <section className="space-y-2">
             <span className="text-xs font-bold text-[#2D2527] block">身体与分泌物观察</span>
             <div className="flex flex-wrap gap-1.5">

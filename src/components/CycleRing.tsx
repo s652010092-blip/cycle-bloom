@@ -19,7 +19,7 @@ export const CycleRing: React.FC<CycleRingProps> = ({ summary, mode }) => {
   const periodDays = Math.min(summary.averagePeriodLength || 5, totalDays - 5);
   const ovuDay = Math.max(periodDays + 2, totalDays - (summary.lutealPhaseLength || 14) + 1);
   const fertileStartDay = Math.max(periodDays + 1, ovuDay - 5);
-  const fertileEndDay = Math.min(totalDays, ovuDay + 1);
+  const fertileEndDay = Math.min(totalDays, ovuDay + 4);
 
   const currentDay = summary.currentCycleDay
     ? Math.min(summary.currentCycleDay, totalDays)

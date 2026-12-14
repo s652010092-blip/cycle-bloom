@@ -13,6 +13,15 @@ export type SymptomTag =
   | 'headache'
   | 'bloating';
 
+export type MucusType = 'dry' | 'sticky' | 'creamy' | 'watery' | 'eggwhite';
+export type FollicleSide = 'left' | 'right' | 'both';
+
+export interface FollicleRecord {
+  side?: FollicleSide;
+  sizeMm?: number; // 优势卵泡直径 (mm)
+  endometriumMm?: number; // 子宫内膜厚度 (mm)
+}
+
 export interface DailyLog {
   date: string; // YYYY-MM-DD
   isPeriod?: boolean;
@@ -20,6 +29,8 @@ export interface DailyLog {
   pain?: PainLevel;
   moods?: MoodTag[];
   symptoms?: SymptomTag[];
+  mucus?: MucusType;
+  follicle?: FollicleRecord;
   bbt?: number; // 基础体温 ℃, 如 36.45
   lhTest?: LhTestResult;
   lhTime?: string; // HH:mm

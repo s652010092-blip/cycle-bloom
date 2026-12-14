@@ -168,8 +168,9 @@ export function computeCycleSummary(
 
   for (const cyc of cycleStarts) {
     const totalLen = Math.max(18, diffDays(cyc.start, cyc.nextStart));
+    // 对齐美柚习惯：排卵期为排卵日前 5 天 ～ 排卵日后 4 天（共 10 天）
     const fertileStart = addDays(cyc.ovu, -5);
-    const fertileEnd = addDays(cyc.ovu, 1);
+    const fertileEnd = addDays(cyc.ovu, 4);
 
     for (let i = 0; i < totalLen; i++) {
       const d = addDays(cyc.start, i);
@@ -209,7 +210,7 @@ export function computeCycleSummary(
     if (span < 18 || span > 65) continue;
     const ovu = addDays(nextSeg.startDate, -lutealPhase);
     const fStart = addDays(ovu, -5);
-    const fEnd = addDays(ovu, 1);
+    const fEnd = addDays(ovu, 4);
     for (let i = 0; i < span; i++) {
       const d = addDays(seg.startDate, i);
       if (dayMap[d]?.phase === 'period') continue;
@@ -247,7 +248,7 @@ export function computeCycleSummary(
     ovulationDate: currentOvulationDate,
     ovulationCalibratedByLh,
     fertileStart: addDays(currentOvulationDate, -5),
-    fertileEnd: addDays(currentOvulationDate, 1),
+    fertileEnd: addDays(currentOvulationDate, 4),
     nextPeriodDate,
     daysUntilNextPeriod: diffDays(todayStr, nextPeriodDate),
     daysUntilOvulation: diffDays(todayStr, currentOvulationDate),

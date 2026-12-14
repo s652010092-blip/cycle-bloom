@@ -1,4 +1,14 @@
-import { DayPhase, FlowLevel, IntercourseType, LhTestResult, MoodTag, PainLevel, SymptomTag } from '../types';
+import {
+  DayPhase,
+  FlowLevel,
+  FollicleSide,
+  IntercourseType,
+  LhTestResult,
+  MoodTag,
+  MucusType,
+  PainLevel,
+  SymptomTag,
+} from '../types';
 
 export const PHASE_META: Record<
   DayPhase,
@@ -114,4 +124,18 @@ export const SYMPTOM_LABELS: Record<SymptomTag, string> = {
   backache: '腰酸',
   headache: '头痛',
   bloating: '腹胀',
+};
+
+export const MUCUS_LABELS: Record<MucusType, string> = {
+  dry: '干燥无',
+  sticky: '粘稠',
+  creamy: '乳液状',
+  watery: '水样偏多',
+  eggwhite: '透明拉丝',
+};
+
+export const FOLLICLE_SIDE_LABELS: Record<FollicleSide, string> = {
+  left: '左侧',
+  right: '右侧',
+  both: '双侧',
 };

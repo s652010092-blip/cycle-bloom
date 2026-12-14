@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Flower2, LineChart, Settings2 } from 'lucide-react';
 import { AppMode, AppState, DailyLog, UserSettings } from './types';
-import { computeCycleSummary } from './engine/cycleEngine';
-import { getTodayStr } from './engine/dateUtils';
+import { computeCycleSummary, extractPeriodSegments } from './engine/cycleEngine';
+import { addDays, diffDays, getTodayStr } from './engine/dateUtils';
 import { createEmptyState, storageAdapter } from './storage/storageAdapter';
 import { buildDemoState } from './data/demoData';
 import { TodayView } from './components/TodayView';
@@ -67,6 +67,79 @@ export function App() {
     upsertLog(todayStr, {
       isPeriod: nextIsPeriod,
       flow: nextIsPeriod ? todayLog.flow || 'medium' : undefined,
+    });
+  };
+
+  // 美柚式快捷开关：一键标记「月经来了」（自动按默认经期天数连标整段，再次点击可取消该段）
+  const handleMarkPeriodStart = (dateStr: string) => {
+    setState((prev) => {
+      const nextLogs = { ...prev.logs };
+      const segments = extractPeriodSegments(nextLogs);
+      const existingSeg = segments.find((s) => s.startDate === dateStr);
+
+      if (existingSeg) {
+        // 再次点击同一开始日：取消该段经期
+        const span = diffDays(existingSeg.startDate, existingSeg.endDate);
+        for (let i = 0; i <= span; i++) {
+          const d = addDays(existingSeg.startDate, i);
+          if (nextLogs[d]) {
+            nextLogs[d] = { ...nextLogs[d], isPeriod: false, flow: undefined };
+          }
+        }
+      } else {
+        const len = Math.max(2, Math.min(10, prev.settings.defaultPeriodLength || 5));
+        for (let i = 0; i < len; i++) {
+          const d = addDays(dateStr, i);
+          const cur = nextLogs[d] || { date: d };
+          nextLogs[d] = {
+            ...cur,
+            date: d,
+            isPeriod: true,
+            flow: cur.flow || (i === 1 || i === 2 ? 'heavy' : i === len - 1 ? 'light' : 'medium'),
+          };
+        }
+      }
+
+      return { ...prev, isDemo: false, logs: nextLogs };
+    });
+  };
+
+  // 美柚式快捷开关：一键标记「月经走喽」（将最近一次经期精确结束在选中日）
+  const handleMarkPeriodEnd = (dateStr: string) => {
+    setState((prev) => {
+      const nextLogs = { ...prev.logs };
+      const segments = extractPeriodSegments(nextLogs);
+      const targetSeg = [...segments]
+        .reverse()
+        .find((s) => s.startDate <= dateStr && diffDays(s.startDate, dateStr) <= 15);
+
+      if (!targetSeg) {
+        // 没有找到近 15 天内的开始日，则仅标记当天为经期结束日
+        const cur = nextLogs[dateStr] || { date: dateStr };
+        nextLogs[dateStr] = { ...cur, date: dateStr, isPeriod: true, flow: cur.flow || 'light' };
+        return { ...prev, isDemo: false, logs: nextLogs };
+      }
+
+      // 1. 从开始日到选中日全部标为经期
+      const span = diffDays(targetSeg.startDate, dateStr);
+      for (let i = 0; i <= span; i++) {
+        const d = addDays(targetSeg.startDate, i);
+        const cur = nextLogs[d] || { date: d };
+        nextLogs[d] = { ...cur, date: d, isPeriod: true, flow: cur.flow || 'medium' };
+      }
+
+      // 2. 清除选中日之后该段多标出的经期日
+      if (targetSeg.endDate > dateStr) {
+        const extra = diffDays(dateStr, targetSeg.endDate);
+        for (let i = 1; i <= extra; i++) {
+          const d = addDays(dateStr, i);
+          if (nextLogs[d]) {
+            nextLogs[d] = { ...nextLogs[d], isPeriod: false, flow: undefined };
+          }
+        }
+      }
+
+      return { ...prev, isDemo: false, logs: nextLogs };
     });
   };
 
@@ -152,6 +225,8 @@ export function App() {
               logs={state.logs}
               summary={summary}
               onOpenEditor={(date) => setEditingDate(date)}
+              onMarkPeriodStart={handleMarkPeriodStart}
+              onMarkPeriodEnd={handleMarkPeriodEnd}
             />
           )}
 

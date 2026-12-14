@@ -1,14 +1,22 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Edit3, Heart, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Droplets, Edit3, Heart, Sparkles } from 'lucide-react';
 import { CycleSummary, DailyLog } from '../types';
 import { formatShortCn, getMonthGrid, getWeekdayCn } from '../engine/dateUtils';
-import { INTERCOURSE_LABELS, LH_META, PHASE_META } from '../constants/labels';
+import {
+  FOLLICLE_SIDE_LABELS,
+  INTERCOURSE_LABELS,
+  LH_META,
+  MUCUS_LABELS,
+  PHASE_META,
+} from '../constants/labels';
 
 interface CalendarViewProps {
   todayStr: string;
   logs: Record<string, DailyLog>;
   summary: CycleSummary;
   onOpenEditor: (date: string) => void;
+  onMarkPeriodStart: (date: string) => void;
+  onMarkPeriodEnd: (date: string) => void;
 }
 
 export const CalendarView: React.FC<CalendarViewProps> = ({
@@ -16,6 +24,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   logs,
   summary,
   onOpenEditor,
+  onMarkPeriodStart,
+  onMarkPeriodEnd,
 }) => {
   const [initY, initM] = todayStr.split('-').map(Number);
   const [viewYear, setViewYear] = useState(initY);
@@ -194,9 +204,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
       </div>
 
-      {/* 选中日期详情卡 */}
-      <div className="bg-white rounded-3xl p-4 shadow-sm border border-[#F3E6E2]">
-        <div className="flex items-center justify-between mb-3">
+      {/* 选中日期详情卡 + 美柚式「月经来了/走喽」快捷栏 */}
+      <div className="bg-white rounded-3xl p-4 shadow-sm border border-[#F3E6E2] space-y-3">
+        <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-base font-bold text-[#2D2527]">
@@ -223,7 +233,43 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             className="inline-flex items-center gap-1 px-3.5 py-2 rounded-2xl text-xs font-semibold bg-[#2D2527] text-white active:scale-95"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            编辑记录
+            详细记录
+          </button>
+        </div>
+
+        {/* 一键区间开关：月经来了 / 月经走喽 */}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => onMarkPeriodStart(selectedDate)}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-2xl text-xs font-semibold border transition-all active:scale-[0.98] ${
+              summary.segments.some((s) => s.startDate === selectedDate)
+                ? 'bg-[#E06D7A] text-white border-[#E06D7A]'
+                : 'bg-[#FFF5F6] text-[#D95D6F] border-[#F4D0D6]'
+            }`}
+          >
+            <Droplets className="w-3.5 h-3.5" />
+            <span>
+              {summary.segments.some((s) => s.startDate === selectedDate)
+                ? '✓ 已设经期开始（点此取消）'
+                : '这天月经来了'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onMarkPeriodEnd(selectedDate)}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-2xl text-xs font-semibold border transition-all active:scale-[0.98] ${
+              summary.segments.some((s) => s.endDate === selectedDate)
+                ? 'bg-[#D95D6F] text-white border-[#D95D6F]'
+                : 'bg-[#FAF5F3] text-[#5C4D50] border-[#EBE0DC]'
+            }`}
+          >
+            <span>
+              {summary.segments.some((s) => s.endDate === selectedDate)
+                ? '✓ 已设经期结束'
+                : '这天月经走喽'}
+            </span>
           </button>
         </div>
 
@@ -232,6 +278,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         (selectedLog.isPeriod ||
           typeof selectedLog.bbt === 'number' ||
           selectedLog.lhTest ||
+          selectedLog.mucus ||
+          selectedLog.follicle?.sizeMm ||
+          selectedLog.follicle?.endometriumMm ||
           (selectedLog.intercourse && selectedLog.intercourse !== 'none') ||
           (selectedLog.supplements && selectedLog.supplements.length > 0) ||
           selectedLog.note) ? (
@@ -258,6 +307,21 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   排卵试纸：{LH_META[selectedLog.lhTest].label}
                 </span>
               )}
+              {selectedLog.mucus && (
+                <span className="px-2.5 py-1 rounded-full bg-[#F3F0FE] text-[#7664EC] font-medium">
+                  白带：{MUCUS_LABELS[selectedLog.mucus]}
+                </span>
+              )}
+              {(selectedLog.follicle?.sizeMm || selectedLog.follicle?.endometriumMm) && (
+                <span className="px-2.5 py-1 rounded-full bg-[#E6F5EF] text-[#32785F] font-medium">
+                  卵泡监测：
+                  {selectedLog.follicle.side ? `${FOLLICLE_SIDE_LABELS[selectedLog.follicle.side]} ` : ''}
+                  {selectedLog.follicle.sizeMm ? `${selectedLog.follicle.sizeMm}mm` : ''}
+                  {selectedLog.follicle.endometriumMm
+                    ? ` · 内膜 ${selectedLog.follicle.endometriumMm}mm`
+                    : ''}
+                </span>
+              )}
               {selectedLog.intercourse && selectedLog.intercourse !== 'none' && (
                 <span className="px-2.5 py-1 rounded-full bg-[#FCE8EB] text-[#D95D6F] font-medium">
                   ❤️ {INTERCOURSE_LABELS[selectedLog.intercourse]}
@@ -281,7 +345,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         ) : (
           <div className="flex items-center gap-2 text-xs text-[#9A8A8D] bg-[#FAF5F3] rounded-2xl p-3">
             <Sparkles className="w-4 h-4 text-[#C6B3B6]" />
-            <span>这一天还没有详细记录，点右上角可随时补录。</span>
+            <span>这一天还没有详细记录，点右上角可记录体温、试纸、白带或卵泡监测。</span>
           </div>
         )}
       </div>

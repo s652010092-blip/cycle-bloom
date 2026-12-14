@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, Pill, Plus, Sparkles, TestTube2, Thermometer } from 'lucide-react';
+import { Heart, Microscope, Pill, Plus, Sparkles, TestTube2, Thermometer } from 'lucide-react';
 import { CycleSummary, DailyLog } from '../types';
 import { analyzeBbtTrend } from '../engine/cycleEngine';
 import { formatShortCn } from '../engine/dateUtils';
-import { LH_META } from '../constants/labels';
+import { FOLLICLE_SIDE_LABELS, LH_META } from '../constants/labels';
 
 interface FertilityViewProps {
   todayStr: string;
@@ -34,6 +34,17 @@ export const FertilityView: React.FC<FertilityViewProps> = ({
       .slice(-14);
   }, [logs, summary.currentCycleStart]);
 
+  // 本周期卵泡监测记录（按日期降序）
+  const follicleLogs = useMemo(() => {
+    const start = summary.currentCycleStart;
+    return Object.values(logs)
+      .filter(
+        (l) =>
+          (l.follicle?.sizeMm || l.follicle?.endometriumMm) && (!start || l.date >= start)
+      )
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }, [logs, summary.currentCycleStart]);
+
   // 本周期统计：叶酸打卡、易孕期同房次数
   const cycleStats = useMemo(() => {
     const start = summary.currentCycleStart;
@@ -48,7 +59,9 @@ export const FertilityView: React.FC<FertilityViewProps> = ({
         l.date <= summary.fertileEnd
     ).length;
     const totalDaysElapsed = Math.max(1, summary.currentCycleDay || 1);
-    const mucusDays = cycleLogs.filter((l) => l.symptoms?.includes('eggwhite_mucus')).length;
+    const mucusDays = cycleLogs.filter(
+      (l) => l.mucus === 'eggwhite' || l.symptoms?.includes('eggwhite_mucus')
+    ).length;
     return {
       folicDays,
       folicRate: Math.min(100, Math.round((folicDays / totalDaysElapsed) * 100)),
@@ -330,6 +343,60 @@ export const FertilityView: React.FC<FertilityViewProps> = ({
         ) : (
           <div className="py-6 text-center text-xs text-[#9A8A8D] bg-[#FAF5F3] rounded-2xl">
             建议在预计排卵前 5 天起，每天 10:00–20:00 固定时间测一次排卵试纸并记录。
+          </div>
+        )}
+      </div>
+
+      {/* 卵泡监测（B超）记录卡片 */}
+      <div className="bg-white rounded-3xl p-4 shadow-sm border border-[#F3E6E2]">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-1.5">
+            <Microscope className="w-4 h-4 text-[#46997B]" />
+            <h2 className="text-sm font-bold text-[#2D2527]">卵泡监测（B 超）</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenEditor(todayStr)}
+            className="text-xs font-medium text-[#46997B]"
+          >
+            + 记一次
+          </button>
+        </div>
+
+        {follicleLogs.length > 0 ? (
+          <div className="space-y-2">
+            {follicleLogs.map((log) => (
+              <button
+                key={log.date}
+                type="button"
+                onClick={() => onOpenEditor(log.date)}
+                className="w-full flex items-center justify-between bg-[#FAF5F3] rounded-2xl px-3.5 py-2.5 text-xs text-left"
+              >
+                <div>
+                  <span className="font-semibold text-[#2D2527]">{formatShortCn(log.date)}</span>
+                  {log.follicle?.side && (
+                    <span className="ml-2 text-[#46997B] font-medium">
+                      {FOLLICLE_SIDE_LABELS[log.follicle.side]}优势卵泡
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 font-semibold text-[#2D2527]">
+                  {log.follicle?.sizeMm && <span>{log.follicle.sizeMm} mm</span>}
+                  {log.follicle?.endometriumMm && (
+                    <span className="text-[#8A7A7D] font-normal">
+                      内膜 {log.follicle.endometriumMm} mm
+                    </span>
+                  )}
+                </div>
+              </button>
+            ))}
+            <p className="text-[11px] text-[#8A7A7D] pt-1">
+              参考：成熟卵泡直径通常在 18–22 mm 左右排卵，内膜 8–12 mm 较利于着床。
+            </p>
+          </div>
+        ) : (
+          <div className="py-5 text-center text-xs text-[#9A8A8D] bg-[#FAF5F3] rounded-2xl">
+            去做医院 B 超卵泡监测时，可在此记录左右侧卵泡大小与内膜厚度，方便连续对比。
           </div>
         )}
       </div>
