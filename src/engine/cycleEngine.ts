@@ -222,6 +222,24 @@ export function computeCycleSummary(
     }
   }
 
+  // 对最早一次记录的经期之前也回溯 1 个周期的排卵日与排卵期（方便翻看上月日历对齐美柚）
+  const earliestSeg = segments[0];
+  if (earliestSeg) {
+    const prevStart = addDays(earliestSeg.startDate, -averageCycleLength);
+    const prevOvu = addDays(earliestSeg.startDate, -lutealPhase);
+    const prevFStart = addDays(prevOvu, -5);
+    const prevFEnd = addDays(prevOvu, 4);
+    for (let i = 0; i < averageCycleLength; i++) {
+      const d = addDays(prevStart, i);
+      if (dayMap[d]) continue;
+      let phase: DayPhase = 'follicular';
+      if (d === prevOvu) phase = 'ovulation';
+      else if (d >= prevFStart && d <= prevFEnd) phase = 'fertile';
+      else if (d > prevFEnd) phase = 'luteal';
+      dayMap[d] = { date: d, phase, cycleDay: i + 1 };
+    }
+  }
+
   const todayPred = dayMap[todayStr];
   const todayPhase: DayPhase = todayPred?.phase || 'unknown';
   const isCurrentlyInPeriod = Boolean(logs[todayStr]?.isPeriod);
